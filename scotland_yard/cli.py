@@ -58,6 +58,13 @@ def _choose_human_move(state: GameState, moves):
         print("  invalid choice, try again.")
 
 
+def _describe_mr_x_move(move) -> str:
+    """What detectives publicly learn about a Mr. X move: the mode(s), never the destination."""
+    if isinstance(move, DoubleMove):
+        return f"double move ({move.first.ticket.value} then {move.second.ticket.value})"
+    return f"{move.ticket.value} ticket"
+
+
 def _update_belief(tracker, before: GameState, after: GameState) -> None:
     """Fold the public consequences of the last move into the detectives' belief."""
     if before.mr_x_to_move:
@@ -89,13 +96,16 @@ def play(human_role: str, num_detectives: int, seed: int | None) -> None:
                 move = _choose_human_move(state, moves)
             else:
                 move = ai.choose(None, moves)
-                print(f"\nAI ({'Mr. X' if state.mr_x_to_move else f'Detective {state.current_player}'}) "
-                      f"plays: {move if human_is_mr_x or not state.mr_x_to_move else 'a hidden move'}")
+                if state.mr_x_to_move:
+                    # Detectives see the transport mode used, not the destination.
+                    print(f"\nAI (Mr. X) plays: {_describe_mr_x_move(move)} (destination hidden)")
+                else:
+                    print(f"\nAI (Detective {state.current_player}) plays: {move}")
             after = apply_move(state, move)
             if tracker is not None:
                 _update_belief(tracker, state, after)
-            if state.mr_x_to_move and after.last_revealed and after.mr_x_move_count in (3, 8, 13, 18, 24):
-                print(f"\n*** Mr. X surfaces at station {after.last_revealed}! ***")
+            for box in sorted(set(after.revealed) - set(state.revealed)):
+                print(f"\n*** Mr. X surfaces at station {after.revealed[box]} (move {box})! ***")
             state = after
     except KeyboardInterrupt:
         print("\nGame aborted.")

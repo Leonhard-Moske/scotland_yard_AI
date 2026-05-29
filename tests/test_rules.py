@@ -168,6 +168,18 @@ def test_double_move(board):
     assert s2.mr_x_wallet[Ticket.TAXI] == s.mr_x_wallet[Ticket.TAXI] - 2
 
 
+def test_reveal_fires_on_a_double_move_leg(board):
+    # Box 3 is a reveal box; a double move from box 2 fills boxes 3 and 4, so the reveal must
+    # fire on the first leg even though the final move count (4) is not itself a reveal box.
+    a, b, c = find_taxi_path(board)
+    s = make_state(board, mr_x_pos=a, det_pos=[199], current_player=0,
+                   move_count=2, double_moves=2)
+    s2 = apply_move(s, DoubleMove(Move(Ticket.TAXI, b), Move(Ticket.TAXI, c)))
+    assert s2.mr_x_move_count == 4
+    assert s2.revealed[3] == b  # surfaced on the first leg
+    assert s2.last_revealed == b
+
+
 def test_no_double_when_card_exhausted(board):
     a, _b, _c = find_taxi_path(board)
     s = make_state(board, mr_x_pos=a, det_pos=[199], current_player=0, double_moves=0)

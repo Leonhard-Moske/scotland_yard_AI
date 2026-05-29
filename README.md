@@ -9,7 +9,7 @@ for the development journal.
 ## Status
 
 - ✅ Map graph imported & verified (199 stations, typed transport edges) — `scotland_yard/board.py`
-- 🚧 Game engine (rules, tickets, state, observations) — in progress
+- ✅ Game engine (rules, tickets, state, observations) — 22 tests, validated by 2000-game smoke run
 - ⬜ CLI play + baseline agents
 - ⬜ AI comparison lab (heuristic / MCTS / RL)
 

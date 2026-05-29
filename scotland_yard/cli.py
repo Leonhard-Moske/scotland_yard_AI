@@ -132,6 +132,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--demo", action="store_true", help="watch a random-vs-random game")
     parser.add_argument("--render-demo", metavar="DIR",
                         help="render a random game to image frames + a GIF in DIR (needs the viz extra)")
+    parser.add_argument("--live", action="store_true",
+                        help="watch a random game in a live updating window (needs an interactive backend)")
+    parser.add_argument("--delay", type=float, default=0.8,
+                        help="seconds between frames in --live (default 0.8)")
     parser.add_argument("--detectives", type=int, default=3, help="number of detectives (default 3)")
     parser.add_argument("--seed", type=int, default=None, help="RNG seed")
     args = parser.parse_args(argv)
@@ -141,6 +145,10 @@ def main(argv: list[str] | None = None) -> None:
 
         out = render_game(load_board(), args.render_demo, seed=args.seed or 0)
         print(f"Rendered game frames + GIF to: {out}/")
+    elif args.live:
+        from .render import live_game
+
+        live_game(load_board(), seed=args.seed or 0, delay=args.delay)
     elif args.demo:
         demo(args.detectives, args.seed)
     elif args.play:

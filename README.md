@@ -19,7 +19,11 @@ for the development journal.
 ```bash
 .venv/bin/pip install -e ".[viz]"
 .venv/bin/python -m scotland_yard.cli --render-demo out/ --seed 7   # frames + game.gif
+.venv/bin/python -m scotland_yard.cli --live --seed 7 --delay 0.8   # live updating window
 ```
+
+`--live` opens a self-updating window (needs an interactive matplotlib backend — Qt or Tk — and a
+display); `--render-demo` is the headless file-output alternative.
 
 Renders an analysis view: transport-coloured edges, numbered detectives, Mr. X's true position
 (star), and the detectives' belief set (orange rings) — so you can watch the belief balloon between

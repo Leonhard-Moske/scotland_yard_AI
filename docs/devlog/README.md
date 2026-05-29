@@ -15,3 +15,4 @@ ADR in [`../decisions/`](../decisions/).
 - [0003 — Phase 2: CLI, belief, baseline](0003-phase2-cli-belief-baseline.md) — 2026-05-29 — belief tracker, RandomAgent, runner, playable CLI.
 - [0004 — Playtest fixes](0004-playtest-fixes.md) — 2026-05-29 — move-counter explanation, visible Mr. X transport, reveal-on-double-leg fix.
 - [0005 — Graphical rendering](0005-graphical-render.md) — 2026-05-29 — abstract node-link board render (matplotlib), belief overlay, GIF.
+- [0006 — Live rendering](0006-live-rendering.md) — 2026-05-29 — live self-updating window (--live), shared draw routine.

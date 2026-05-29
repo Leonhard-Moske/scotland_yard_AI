@@ -40,20 +40,26 @@ Pure-Python core, CLI/text interface first. See `docs/` and the approved plan fo
 
 A common `Agent` interface (`agents/base.py`) lets every method plug into the same engine and arena.
 
-## Devlog — how we document the journey
+## Devlog — record of working with the AI
 
-`docs/devlog/` is a **chronological journal** of the project. Add a dated entry per work session.
-`docs/devlog/README.md` is the index. Bigger choices also get a short ADR in `docs/decisions/`.
+`docs/devlog/` is a **chronological record of the human–AI interaction process**, not a record of
+the project's domain content. Its purpose is to understand and improve how the human works with AI
+agents. Add a dated entry per work session; `docs/devlog/README.md` is the index.
 
-Every entry should cover:
-- **What we did** — the concrete work this session, and where it fits the roadmap.
-- **What worked / what didn't** — results, dead ends, surprises, hypotheses.
-- **Collaboration / AI workflow** — *especially important:* how the human directed the AI agents
-  (Claude) — prompting approaches, what direction worked, how the workflow evolved. This is a
-  first-class deliverable: at the end we want to show and improve the human-AI workflow itself.
-- **Open questions / next steps.**
+Keep entries **short and focused on the collaboration**. Each entry covers:
+- **How I directed the AI** — the prompts and steering: what was asked, how, what was deliberately
+  left open vs. specified.
+- **How the AI worked** — its process this session (research, question rounds, plan-first, etc.).
+- **What worked / friction** — what made the collaboration smooth or needed correcting.
+- **Next.**
 
-When brainstorming happens, log that it happened and the outcome.
+Rules:
+- **Do not restate domain content** (game rules, AI-method descriptions, architecture). That lives in
+  this file, the plan, and `docs/decisions/`. The devlog *points* to it instead.
+- **Don't pre-document undecided things.** Record a choice only once it's actually made — a one-line
+  pointer ("settled, see plan") is enough. Things still open stay out until decided.
+
+Bigger decisions get a short ADR in `docs/decisions/`.
 
 ## Dev environment
 

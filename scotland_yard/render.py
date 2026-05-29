@@ -196,6 +196,28 @@ def render_game(
     return out_dir
 
 
+class LiveView:
+    """A persistent interactive window that redraws on demand. Reusable across game loops."""
+
+    def __init__(self, figsize=(13, 10)):
+        self.plt = _interactive_pyplot()
+        self.fig, self.ax = self.plt.subplots(figsize=figsize)
+        self.plt.ion()
+        self.plt.show(block=False)
+
+    def update(self, state: GameState, *, belief=None, show_mr_x: bool = True,
+               title: str | None = None, pause: float = 0.001) -> None:
+        belief_set = _belief_to_set(belief)
+        _draw(self.ax, state, belief_set, show_mr_x, title or _default_title(state, belief_set))
+        self.fig.canvas.draw_idle()
+        self.plt.pause(pause)  # let the GUI event loop render
+
+    def hold(self) -> None:
+        """Block until the user closes the window (call at game end)."""
+        self.plt.ioff()
+        self.plt.show(block=True)
+
+
 def live_game(
     board,
     *,
@@ -207,20 +229,12 @@ def live_game(
     delay: float = 0.8,
 ) -> None:
     """Play a game in a live, self-updating window (analysis view). Blocks until the window closes."""
-    plt_live = _interactive_pyplot()
     setup = _resolve_setup(board, seed, mr_x_agent, detective_agent, mr_x_start, detective_starts)
-
-    fig, ax = plt_live.subplots(figsize=(13, 10))
-    plt_live.ion()
-    try:
-        for state, tracker in iter_game_states(board, *setup):
-            _draw(ax, state, tracker.possible, True, _default_title(state, tracker.possible))
-            fig.canvas.draw_idle()
-            plt_live.pause(delay)
-    finally:
-        plt_live.ioff()
+    view = LiveView()
+    for state, tracker in iter_game_states(board, *setup):
+        view.update(state, belief=tracker, show_mr_x=True, pause=delay)
     print("Game finished — close the window to exit.")
-    plt_live.show(block=True)
+    view.hold()
 
 
 def _interactive_pyplot():

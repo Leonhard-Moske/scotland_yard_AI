@@ -76,7 +76,7 @@ def _update_belief(tracker, before: GameState, after: GameState) -> None:
         tracker.detectives_moved(after.detective_pos)
 
 
-def play(human_role: str, num_detectives: int, seed: int | None) -> None:
+def play(human_role: str, num_detectives: int, seed: int | None, show_graphics: bool = False) -> None:
     rng = random.Random(seed)
     board = load_board()
     starts = rng.sample(sorted(board.stations), num_detectives + 1)
@@ -87,9 +87,24 @@ def play(human_role: str, num_detectives: int, seed: int | None) -> None:
     human_is_mr_x = human_role == "mr_x"
     print(f"\nYou are playing as: {human_role}. Opponent: random AI.")
 
+    view = None
+    if show_graphics:
+        try:
+            from .render import LiveView
+
+            view = LiveView()
+        except Exception as exc:  # no interactive backend / display
+            print(f"(graphical view unavailable: {exc})")
+
+    def refresh_graphics() -> None:
+        if view is not None:
+            # Detective view shows the belief and hides Mr. X; Mr. X view shows his true position.
+            view.update(state, belief=None if human_is_mr_x else tracker, show_mr_x=human_is_mr_x)
+
     try:
         while not state.is_terminal:
             render(state, "mr_x" if human_is_mr_x else "detectives", tracker)
+            refresh_graphics()
             moves = legal_moves(state)
             human_turn = state.mr_x_to_move == human_is_mr_x
             if human_turn:
@@ -112,8 +127,12 @@ def play(human_role: str, num_detectives: int, seed: int | None) -> None:
         return
 
     render(state, "mr_x" if human_is_mr_x else "detectives", tracker)
+    refresh_graphics()
     won = (state.winner == "mr_x") == human_is_mr_x
     print(f"\nGame over — {state.winner} win. You {'WIN' if won else 'lose'}.")
+    if view is not None:
+        print("Close the window to exit.")
+        view.hold()
 
 
 def demo(num_detectives: int, seed: int | None) -> None:
@@ -134,6 +153,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="render a random game to image frames + a GIF in DIR (needs the viz extra)")
     parser.add_argument("--live", action="store_true",
                         help="watch a random game in a live updating window (needs an interactive backend)")
+    parser.add_argument("--render", action="store_true",
+                        help="with --play: also show a live graphical view of the game state")
     parser.add_argument("--delay", type=float, default=0.8,
                         help="seconds between frames in --live (default 0.8)")
     parser.add_argument("--detectives", type=int, default=3, help="number of detectives (default 3)")
@@ -152,7 +173,8 @@ def main(argv: list[str] | None = None) -> None:
     elif args.demo:
         demo(args.detectives, args.seed)
     elif args.play:
-        play("mr_x" if args.play == "mrx" else "detectives", args.detectives, args.seed)
+        play("mr_x" if args.play == "mrx" else "detectives", args.detectives, args.seed,
+             show_graphics=args.render)
     else:
         parser.print_help()
 

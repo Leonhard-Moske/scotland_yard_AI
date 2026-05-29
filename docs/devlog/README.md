@@ -5,7 +5,8 @@ A chronological journal of the Scotland Yard AI project. One entry per work sess
 Every entry covers: **What we did** · **What worked / what didn't** · **Collaboration / AI workflow**
 (how the human directed the AI agents — a first-class deliverable) · **Open questions / next steps**.
 
-Larger decisions also get a short ADR in [`../decisions/`](../decisions/).
+Verbatim user prompts per session live in [`prompts/`](prompts/). Larger decisions also get a short
+ADR in [`../decisions/`](../decisions/).
 
 ## Entries
 

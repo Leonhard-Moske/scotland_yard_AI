@@ -46,6 +46,10 @@ A common `Agent` interface (`agents/base.py`) lets every method plug into the sa
 the project's domain content. Its purpose is to understand and improve how the human works with AI
 agents. Add a dated entry per work session; `docs/devlog/README.md` is the index.
 
+The verbatim user prompts for each session are saved under `docs/devlog/prompts/`, one file per
+session keyed to the entry number (e.g. `prompts/0001-kickoff-and-brainstorm.md`), kept exactly as
+written so they can be reviewed later.
+
 Keep entries **short and focused on the collaboration**. Each entry covers:
 - **How I directed the AI** — the prompts and steering: what was asked, how, what was deliberately
   left open vs. specified.

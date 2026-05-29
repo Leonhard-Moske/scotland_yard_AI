@@ -62,6 +62,11 @@ def _draw(ax, state: GameState, belief_set: set[int], show_mr_x: bool, title: st
     ys = [p[1] for p in pos.values()]
     ax.scatter(xs, ys, s=14, c="#cfcfcf", edgecolors="#888888", linewidths=0.3, zorder=4)
 
+    # Station id labels, offset just above each node so markers don't cover them.
+    for sid, (x, y) in pos.items():
+        ax.annotate(str(sid), (x, y), textcoords="offset points", xytext=(0, 4),
+                    ha="center", va="bottom", fontsize=6, color="#333333", zorder=6)
+
     if belief_set:
         ax.scatter([pos[s][0] for s in belief_set], [pos[s][1] for s in belief_set],
                    s=70, facecolors="none", edgecolors="#ff7f0e", linewidths=1.4, zorder=5)

@@ -17,3 +17,4 @@ ADR in [`../decisions/`](../decisions/).
 - [0005 — Graphical rendering](0005-graphical-render.md) — 2026-05-29 — abstract node-link board render (matplotlib), belief overlay, GIF.
 - [0006 — Live rendering](0006-live-rendering.md) — 2026-05-29 — live self-updating window (--live), shared draw routine.
 - [0007 — Graphical view while playing](0007-graphics-while-playing.md) — 2026-05-29 — LiveView reused in interactive play (--play --render).
+- [0008 — Node id labels](0008-node-id-labels.md) — 2026-05-29 — station ids drawn on every node.

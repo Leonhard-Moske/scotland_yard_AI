@@ -7,6 +7,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+viz = ["matplotlib>=3.8"]  # graphical board rendering (scotland_yard.render)
 # ml deps (torch, gymnasium, numpy) are added when Phase 3 RL begins.
 
 [tool.pytest.ini_options]

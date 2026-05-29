@@ -130,11 +130,18 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Play Scotland Yard in the terminal.")
     parser.add_argument("--play", choices=["mrx", "detectives"], help="which side you play")
     parser.add_argument("--demo", action="store_true", help="watch a random-vs-random game")
+    parser.add_argument("--render-demo", metavar="DIR",
+                        help="render a random game to image frames + a GIF in DIR (needs the viz extra)")
     parser.add_argument("--detectives", type=int, default=3, help="number of detectives (default 3)")
     parser.add_argument("--seed", type=int, default=None, help="RNG seed")
     args = parser.parse_args(argv)
 
-    if args.demo:
+    if args.render_demo:
+        from .render import render_game
+
+        out = render_game(load_board(), args.render_demo, seed=args.seed or 0)
+        print(f"Rendered game frames + GIF to: {out}/")
+    elif args.demo:
         demo(args.detectives, args.seed)
     elif args.play:
         play("mr_x" if args.play == "mrx" else "detectives", args.detectives, args.seed)

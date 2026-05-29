@@ -11,7 +11,19 @@ for the development journal.
 - ✅ Map graph imported & verified (199 stations, typed transport edges) — `scotland_yard/board.py`
 - ✅ Game engine (rules, tickets, state, observations) — 22 tests, validated by 2000-game smoke run
 - ✅ Belief tracker + baseline agent + playable text CLI (`python -m scotland_yard.cli --play detectives`)
+- ✅ Graphical board rendering — abstract node-link graph, PNG frames + GIF (`scotland_yard/render.py`)
 - ⬜ AI comparison lab (heuristic / MCTS / RL)
+
+## Graphical output
+
+```bash
+.venv/bin/pip install -e ".[viz]"
+.venv/bin/python -m scotland_yard.cli --render-demo out/ --seed 7   # frames + game.gif
+```
+
+Renders an analysis view: transport-coloured edges, numbered detectives, Mr. X's true position
+(star), and the detectives' belief set (orange rings) — so you can watch the belief balloon between
+reveals and collapse to one node when Mr. X surfaces.
 
 ## Setup
 

@@ -12,3 +12,4 @@ ADR in [`../decisions/`](../decisions/).
 
 - [0001 — Kickoff & brainstorm](0001-kickoff-and-brainstorm.md) — 2026-05-29 — research, plan, project scaffold, verified map.
 - [0002 — Phase 1: game engine](0002-phase1-engine.md) — 2026-05-29 — tickets, state, rules, observations + 22 tests.
+- [0003 — Phase 2: CLI, belief, baseline](0003-phase2-cli-belief-baseline.md) — 2026-05-29 — belief tracker, RandomAgent, runner, playable CLI.

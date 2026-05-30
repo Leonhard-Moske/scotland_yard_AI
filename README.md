@@ -12,8 +12,8 @@ for the development journal.
 - ✅ Game engine (rules, tickets, state, observations) — 22 tests, validated by 2000-game smoke run
 - ✅ Belief tracker + baseline agent + playable text CLI (`python -m scotland_yard.cli --play detectives`)
 - ✅ Graphical board rendering — abstract node-link graph, PNG frames + GIF (`scotland_yard/render.py`)
-- 🚧 AI comparison lab — heuristics (`agents/heuristic.py`) + D2 lookahead detective (`agents/lookahead.py`)
-- ⬜ X2 lookahead Mr. X, MCTS, RL
+- 🚧 AI comparison lab — heuristics (`agents/heuristic.py`) + D2/X2 lookahead agents (`agents/lookahead.py`)
+- ⬜ MCTS, RL
 
 ## Playing against the AI / benchmarking
 

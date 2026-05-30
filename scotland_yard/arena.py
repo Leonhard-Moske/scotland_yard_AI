@@ -13,7 +13,7 @@ import random
 from dataclasses import dataclass
 
 from .agents.heuristic import HeuristicDetective, HeuristicMrX
-from .agents.lookahead import LookaheadDetective
+from .agents.lookahead import LookaheadDetective, LookaheadMrX
 from .agents.random_agent import RandomAgent
 from .board import Board, load_board
 from .runner import play_game
@@ -52,7 +52,9 @@ def default_matchups(depth: int = 1):
         ("HEURISTIC X  vs  HEURISTIC D", lambda _r: HeuristicMrX(), lambda _r: HeuristicDetective()),
         (f"HEURISTIC X  vs  LOOKAHEAD D(d{depth})", lambda _r: HeuristicMrX(),
          lambda _r: LookaheadDetective(depth=depth)),
-        (f"random    X  vs  LOOKAHEAD D(d{depth})", lambda rng: RandomAgent(rng),
+        (f"LOOKAHEAD X(d{depth})  vs  HEURISTIC D", lambda _r: LookaheadMrX(depth=depth),
+         lambda _r: HeuristicDetective()),
+        (f"LOOKAHEAD X(d{depth})  vs  LOOKAHEAD D(d{depth})", lambda _r: LookaheadMrX(depth=depth),
          lambda _r: LookaheadDetective(depth=depth)),
     ]
 

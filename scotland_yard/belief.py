@@ -107,6 +107,13 @@ class WeightedBelief:
         u = 1.0 / len(stations)
         self.dist: dict[int, float] = {s: u for s in stations}
 
+    @classmethod
+    def from_dist(cls, board, dist, alpha=DEFAULT_ALPHA, temperature=DEFAULT_TEMPERATURE):
+        """Build a tracker around an existing distribution (used by lookahead simulations)."""
+        obj = cls.__new__(cls)
+        obj.board, obj.alpha, obj.temperature, obj.dist = board, alpha, temperature, dict(dist)
+        return obj
+
     def mr_x_moved(self, ticket: Ticket, detective_positions, revealed: int | None = None) -> None:
         if revealed is not None:
             self.dist = {revealed: 1.0}

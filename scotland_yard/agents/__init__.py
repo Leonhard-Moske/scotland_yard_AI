@@ -2,7 +2,8 @@
 
 from .base import Agent
 from .heuristic import HeuristicDetective, HeuristicMrX
-from .lookahead import LookaheadDetective
+from .lookahead import LookaheadDetective, LookaheadMrX
 from .random_agent import RandomAgent
 
-__all__ = ["Agent", "RandomAgent", "HeuristicDetective", "HeuristicMrX", "LookaheadDetective"]
+__all__ = ["Agent", "RandomAgent", "HeuristicDetective", "HeuristicMrX",
+           "LookaheadDetective", "LookaheadMrX"]

@@ -13,6 +13,7 @@ import argparse
 import random
 
 from .agents.heuristic import HeuristicDetective, HeuristicMrX
+from .agents.lookahead import LookaheadDetective, LookaheadMrX
 from .agents.random_agent import RandomAgent
 from .belief import BeliefTracker, update_from_transition
 from .board import load_board
@@ -68,7 +69,7 @@ def _describe_mr_x_move(move) -> str:
 
 
 def play(human_role: str, num_detectives: int, seed: int | None,
-         show_graphics: bool = False, opponent: str = "random") -> None:
+         show_graphics: bool = False, opponent: str = "random", depth: int = 1) -> None:
     rng = random.Random(seed)
     board = load_board()
     starts = rng.sample(sorted(board.stations), num_detectives + 1)
@@ -79,6 +80,8 @@ def play(human_role: str, num_detectives: int, seed: int | None,
     ai_role = "detective" if human_is_mr_x else "mr_x"
     if opponent == "heuristic":
         ai = HeuristicDetective() if ai_role == "detective" else HeuristicMrX()
+    elif opponent == "lookahead":
+        ai = LookaheadDetective(depth=depth) if ai_role == "detective" else LookaheadMrX(depth=depth)
     else:
         ai = RandomAgent(rng)
     ai.reset(ai_role, board,
@@ -157,8 +160,9 @@ def main(argv: list[str] | None = None) -> None:
                         help="watch a random game in a live updating window (needs an interactive backend)")
     parser.add_argument("--render", action="store_true",
                         help="with --play: also show a live graphical view of the game state")
-    parser.add_argument("--opponent", choices=["random", "heuristic"], default="random",
+    parser.add_argument("--opponent", choices=["random", "heuristic", "lookahead"], default="random",
                         help="with --play: which AI to play against (default random)")
+    parser.add_argument("--depth", type=int, default=1, help="lookahead depth for --opponent lookahead")
     parser.add_argument("--delay", type=float, default=0.8,
                         help="seconds between frames in --live (default 0.8)")
     parser.add_argument("--detectives", type=int, default=3, help="number of detectives (default 3)")
@@ -183,7 +187,7 @@ def main(argv: list[str] | None = None) -> None:
         demo(args.detectives, args.seed)
     elif args.play:
         play("mr_x" if args.play == "mrx" else "detectives", args.detectives, args.seed,
-             show_graphics=args.render, opponent=args.opponent)
+             show_graphics=args.render, opponent=args.opponent, depth=args.depth)
     else:
         parser.print_help()
 

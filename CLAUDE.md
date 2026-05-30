@@ -37,7 +37,11 @@ Pure-Python core, CLI/text interface first. See `docs/` and the approved plan fo
   centroid-seeking detectives + min-distance Mr. X); **D2 lookahead detective done**
   (`agents/lookahead.py`: depth-limited expected-capture-time search over a probabilistic belief,
   optimising the detectives **jointly** over the combined move space — no belief partition).
-  Next: X2 lookahead Mr. X, then `agents/mcts.py` (Method B) and `agents/rl/` (Method C).
+  **X2 lookahead Mr. X done** (same file: search over his moves, detectives modelled adversarially,
+  leaf = survival + belief-entropy, X1 emergency specials on top). Next: `agents/mcts.py` (Method B)
+  and `agents/rl/` (Method C).
+  Lesson: for these search agents the *opponent model* matters more than depth — a wrong model
+  (e.g. X2's belief-greedy detectives) is actively harmful; the worst-case adversarial model is robust.
   `arena.py` benchmarks matchups (detective win-rate, mean Mr. X moves survived). `metrics.py`
   records game traces and writes analysis plots (distance-to-Mr.X, game length, belief size, D1
   partition size/spread); `render.py` also draws agent paths and partition-coloured belief nodes.

@@ -24,3 +24,4 @@ ADR in [`../decisions/`](../decisions/).
 - [0012 — Probabilistic belief + D2](0012-probabilistic-belief-d2.md) — 2026-05-30 — weighted belief + tunable model, expected-capture-time lookahead detective.
 - [0013 — D2 joint move space](0013-d2-joint-move-space.md) — 2026-05-30 — understanding the clumping; redesign D2 to optimise detectives jointly.
 - [0014 — X2 lookahead Mr. X](0014-x2-lookahead-mr-x.md) — 2026-05-30 — Mr. X search; "wrong opponent model" made it worse than X1; adversarial model + depth fixed it.
+- [0015 — Phase 3 wrap-up](0015-phase3-wrap-up.md) — 2026-05-30 — full round-robin report ([docs/phase3-wrap-up.md](../phase3-wrap-up.md)).

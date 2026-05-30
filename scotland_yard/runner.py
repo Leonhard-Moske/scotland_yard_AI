@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .agents.base import Agent
+from .belief import BeliefTracker, update_from_transition
 from .board import Board
 from .observation import observe
 from .rules import apply_move, legal_moves
@@ -26,15 +27,17 @@ def play_game(
 ) -> GameResult:
     """Play one full game; a single ``detective_agent`` controls all detectives (cooperative side)."""
     state = new_game(board, mr_x_start, detective_starts)
+    tracker = BeliefTracker(board, state.detective_pos)
     mr_x_agent.reset("mr_x", board, observe(state, "mr_x"))
-    detective_agent.reset("detective", board, observe(state, "detective"))
+    detective_agent.reset("detective", board, observe(state, "detective", tracker.possible))
 
     while not state.is_terminal:
         if state.mr_x_to_move:
-            agent, role = mr_x_agent, "mr_x"
+            agent, obs = mr_x_agent, observe(state, "mr_x")
         else:
-            agent, role = detective_agent, "detective"
-        move = agent.choose(observe(state, role), legal_moves(state))
-        state = apply_move(state, move)
+            agent, obs = detective_agent, observe(state, "detective", tracker.possible)
+        before = state
+        state = apply_move(state, agent.choose(obs, legal_moves(state)))
+        update_from_transition(tracker, before, state)
 
     return GameResult(winner=state.winner, mr_x_moves=state.mr_x_move_count)

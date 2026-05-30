@@ -56,6 +56,7 @@ class Board:
     ) -> None:
         self.stations = stations
         self.adjacency = adjacency
+        self._dist_cache: dict[int, dict[int, int]] = {}
 
     # -- queries ---------------------------------------------------------------
 
@@ -95,6 +96,18 @@ class Board:
                         dist[nbr] = dist[node] + 1
                         queue.append(nbr)
         return dist
+
+    def distances_from(self, source: int) -> dict[int, int]:
+        """Cached hop-distances from ``source`` over detective transports (taxi/bus/underground)."""
+        cached = self._dist_cache.get(source)
+        if cached is None:
+            cached = self.shortest_distances(source, DETECTIVE_TRANSPORTS)
+            self._dist_cache[source] = cached
+        return cached
+
+    def distance(self, a: int, b: int) -> int:
+        """Detective-graph hop-distance between ``a`` and ``b`` (the whole board is connected)."""
+        return self.distances_from(a)[b]
 
     # -- validation ------------------------------------------------------------
 

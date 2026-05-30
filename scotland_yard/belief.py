@@ -51,3 +51,16 @@ class BeliefTracker:
 
     def __len__(self) -> int:
         return len(self.possible)
+
+
+def update_from_transition(tracker: BeliefTracker, before, after) -> None:
+    """Fold the public consequences of one applied move into ``tracker``.
+
+    Shared by the runner, CLI, and renderer so the belief bookkeeping lives in one place.
+    """
+    if before.mr_x_to_move:
+        for idx in range(len(before.travel_log), len(after.travel_log)):
+            ticket, _pos = after.travel_log[idx]
+            tracker.mr_x_moved(ticket, before.detective_pos, after.revealed.get(idx + 1))
+    else:
+        tracker.detectives_moved(after.detective_pos)

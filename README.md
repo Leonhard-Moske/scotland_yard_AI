@@ -12,7 +12,20 @@ for the development journal.
 - ✅ Game engine (rules, tickets, state, observations) — 22 tests, validated by 2000-game smoke run
 - ✅ Belief tracker + baseline agent + playable text CLI (`python -m scotland_yard.cli --play detectives`)
 - ✅ Graphical board rendering — abstract node-link graph, PNG frames + GIF (`scotland_yard/render.py`)
-- ⬜ AI comparison lab (heuristic / MCTS / RL)
+- 🚧 AI comparison lab — naive heuristics done (`agents/heuristic.py`); MCTS / RL next
+- ⬜ Lookahead search agents (D2/X2), MCTS, RL
+
+## Playing against the AI / benchmarking
+
+```bash
+.venv/bin/python -m scotland_yard.cli --play mrx --opponent heuristic --render   # you vs heuristic detectives
+.venv/bin/python -m scotland_yard.arena --games 200                              # benchmark agents head-to-head
+```
+
+The heuristic agents (Phase 3, Part 1): detectives partition the belief set by proximity and converge
+on each cluster's graph centroid; Mr. X maximizes distance to the nearest detective and reserves
+black/double tickets for emergencies. In the arena they take the detective win-rate vs a random Mr. X
+from ~16% to ~100%, and heuristic Mr. X escapes random detectives nearly every game.
 
 ## Graphical output
 

@@ -155,7 +155,7 @@ def _resolve_setup(board, seed, mr_x_agent, detective_agent, mr_x_start, detecti
 
 def iter_game_states(board, mr_x_agent, detective_agent, mr_x_start, detective_starts):
     """Play a game, yielding ``(state, belief_tracker)`` after the start and after every ply."""
-    from .belief import BeliefTracker
+    from .belief import BeliefTracker, update_from_transition
     from .observation import observe
     from .rules import apply_move, legal_moves
     from .state import new_game
@@ -165,17 +165,12 @@ def iter_game_states(board, mr_x_agent, detective_agent, mr_x_start, detective_s
     yield state, tracker
 
     while not state.is_terminal:
-        role = "mr_x" if state.mr_x_to_move else "detective"
-        move = (mr_x_agent if state.mr_x_to_move else detective_agent).choose(
-            observe(state, role), legal_moves(state)
-        )
-        before, state = state, apply_move(state, move)
-        if before.mr_x_to_move:
-            for idx in range(len(before.travel_log), len(state.travel_log)):
-                ticket, _p = state.travel_log[idx]
-                tracker.mr_x_moved(ticket, before.detective_pos, state.revealed.get(idx + 1))
+        if state.mr_x_to_move:
+            agent, obs = mr_x_agent, observe(state, "mr_x")
         else:
-            tracker.detectives_moved(state.detective_pos)
+            agent, obs = detective_agent, observe(state, "detective", tracker.possible)
+        before, state = state, apply_move(state, agent.choose(obs, legal_moves(state)))
+        update_from_transition(tracker, before, state)
         yield state, tracker
 
 

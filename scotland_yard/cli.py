@@ -1,10 +1,10 @@
 """Play Scotland Yard in the terminal against a baseline AI.
 
-    python -m scotland_yard.cli --play detectives    # you hunt Mr. X (with belief hints)
-    python -m scotland_yard.cli --play mrx            # you are Mr. X
-    python -m scotland_yard.cli --demo                # watch random-vs-random
+    python -m scotland_yard.cli --play detectives                   # you hunt Mr. X (belief hints)
+    python -m scotland_yard.cli --play mrx --opponent heuristic      # you flee the heuristic detectives
+    python -m scotland_yard.cli --demo                              # watch random-vs-random
 
-The AI opponent is currently the random baseline; smarter agents slot in here in Phase 3.
+Opponent is the random baseline by default; pass --opponent heuristic for the Phase 3 heuristic AI.
 """
 
 from __future__ import annotations
@@ -12,9 +12,11 @@ from __future__ import annotations
 import argparse
 import random
 
+from .agents.heuristic import HeuristicDetective, HeuristicMrX
 from .agents.random_agent import RandomAgent
-from .belief import BeliefTracker
+from .belief import BeliefTracker, update_from_transition
 from .board import load_board
+from .observation import observe
 from .rules import apply_move, legal_moves
 from .state import DoubleMove, GameState, new_game
 from .tickets import Ticket
@@ -65,27 +67,24 @@ def _describe_mr_x_move(move) -> str:
     return f"{move.ticket.value} ticket"
 
 
-def _update_belief(tracker, before: GameState, after: GameState) -> None:
-    """Fold the public consequences of the last move into the detectives' belief."""
-    if before.mr_x_to_move:
-        for idx in range(len(before.travel_log), len(after.travel_log)):
-            ticket, _pos = after.travel_log[idx]
-            move_no = idx + 1
-            tracker.mr_x_moved(ticket, before.detective_pos, after.revealed.get(move_no))
-    else:
-        tracker.detectives_moved(after.detective_pos)
-
-
-def play(human_role: str, num_detectives: int, seed: int | None, show_graphics: bool = False) -> None:
+def play(human_role: str, num_detectives: int, seed: int | None,
+         show_graphics: bool = False, opponent: str = "random") -> None:
     rng = random.Random(seed)
     board = load_board()
     starts = rng.sample(sorted(board.stations), num_detectives + 1)
     state = new_game(board, starts[0], starts[1:])
-    ai = RandomAgent(rng)
-    tracker = BeliefTracker(board, state.detective_pos) if human_role == "detectives" else None
+    tracker = BeliefTracker(board, state.detective_pos)
 
     human_is_mr_x = human_role == "mr_x"
-    print(f"\nYou are playing as: {human_role}. Opponent: random AI.")
+    ai_role = "detective" if human_is_mr_x else "mr_x"
+    if opponent == "heuristic":
+        ai = HeuristicDetective() if ai_role == "detective" else HeuristicMrX()
+    else:
+        ai = RandomAgent(rng)
+    ai.reset(ai_role, board,
+             observe(state, ai_role, tracker.possible if ai_role == "detective" else None))
+
+    print(f"\nYou are playing as: {human_role}. Opponent: {opponent} AI.")
 
     view = None
     if show_graphics:
@@ -110,15 +109,16 @@ def play(human_role: str, num_detectives: int, seed: int | None, show_graphics: 
             if human_turn:
                 move = _choose_human_move(state, moves)
             else:
-                move = ai.choose(None, moves)
+                obs_ai = (observe(state, "detective", tracker.possible)
+                          if ai_role == "detective" else observe(state, "mr_x"))
+                move = ai.choose(obs_ai, moves)
                 if state.mr_x_to_move:
                     # Detectives see the transport mode used, not the destination.
                     print(f"\nAI (Mr. X) plays: {_describe_mr_x_move(move)} (destination hidden)")
                 else:
                     print(f"\nAI (Detective {state.current_player}) plays: {move}")
             after = apply_move(state, move)
-            if tracker is not None:
-                _update_belief(tracker, state, after)
+            update_from_transition(tracker, state, after)
             for box in sorted(set(after.revealed) - set(state.revealed)):
                 print(f"\n*** Mr. X surfaces at station {after.revealed[box]} (move {box})! ***")
             state = after
@@ -155,6 +155,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="watch a random game in a live updating window (needs an interactive backend)")
     parser.add_argument("--render", action="store_true",
                         help="with --play: also show a live graphical view of the game state")
+    parser.add_argument("--opponent", choices=["random", "heuristic"], default="random",
+                        help="with --play: which AI to play against (default random)")
     parser.add_argument("--delay", type=float, default=0.8,
                         help="seconds between frames in --live (default 0.8)")
     parser.add_argument("--detectives", type=int, default=3, help="number of detectives (default 3)")
@@ -174,7 +176,7 @@ def main(argv: list[str] | None = None) -> None:
         demo(args.detectives, args.seed)
     elif args.play:
         play("mr_x" if args.play == "mrx" else "detectives", args.detectives, args.seed,
-             show_graphics=args.render)
+             show_graphics=args.render, opponent=args.opponent)
     else:
         parser.print_help()
 

@@ -33,12 +33,17 @@ Pure-Python core, CLI/text interface first. See `docs/` and the approved plan fo
   `tickets.py`, `observation.py`. Map data lives in `data/` (imported & verified, sourced from
   AlexElvers/scotland-yard-data).
 - **Phase 2 — Play + baselines:** `cli.py`, `belief.py`, `agents/random_agent.py`.
-- **Phase 3 — AI comparison lab:** `agents/heuristic.py` (Method A), `agents/mcts.py` (belief-state /
-  determinized MCTS, Method B), `agents/rl/` (self-play RL, Method C). `arena.py` runs tournaments and
-  collects metrics (win rate, capture round, belief-set size).
+- **Phase 3 — AI comparison lab:** naive heuristics **done** (`agents/heuristic.py`, Method A:
+  centroid-seeking detectives + min-distance Mr. X); next are lookahead search (D2/X2),
+  `agents/mcts.py` (belief-state MCTS, Method B), and `agents/rl/` (self-play RL, Method C).
+  `arena.py` benchmarks matchups (detective win-rate, mean Mr. X moves survived).
 - **Phase 4 — Iterate & scale.**
 
 A common `Agent` interface (`agents/base.py`) lets every method plug into the same engine and arena.
+**Belief plumbing:** the game driver (`runner.py`/CLI/render) maintains one `BeliefTracker` and hands
+detectives their belief set via `Observation.mr_x_belief` — a detective agent never sees Mr. X move,
+so it can't track belief itself. `belief.update_from_transition` is the shared update step, and
+`Board.distance` gives cached hop-distances for the heuristics.
 
 ## Devlog — record of working with the AI
 

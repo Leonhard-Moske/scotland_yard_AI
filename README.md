@@ -34,9 +34,11 @@ from ~16% to ~100%, and heuristic Mr. X escapes random detectives nearly every g
 .venv/bin/python -m scotland_yard.cli --render-paths out/ --seed 7                # one game: paths + partition frames
 ```
 
-`metrics.py` records many games and writes plots: detective→Mr. X distance over time, game-length
-histogram, belief-set size, and the D1 partition size and centroid spread. `--render-paths` draws each
-agent's trajectory and tints belief nodes by their owning detective (the D1 partition).
+`metrics.py` records many games and writes a **`report.md`** embedding the plots with the full
+simulation parameters (matchup, games, seed, win-rate, game length). Plots: detective→Mr. X distance,
+survival curve, game-length histogram, belief-set size, D1 partition size & centroid spread, detective
+spread, Mr. X mobility, and detective ticket economy — each a mean ± std band over all games.
+`--render-paths` draws each agent's trajectory and tints belief nodes by their owning detective.
 
 ## Graphical output
 

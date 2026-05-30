@@ -64,12 +64,19 @@ def test_analyze_writes_all_plots(board, tmp_path):
                            games=5, seed=0, out_dir=tmp_path / "analysis")
     expected = [
         "distance_over_time.png",
+        "survival_curve.png",
         "game_length_hist.png",
         "belief_size_over_time.png",
         "partition_size_over_time.png",
         "centroid_spread_over_time.png",
+        "detective_spread_over_time.png",
+        "mr_x_mobility_over_time.png",
+        "ticket_economy_over_time.png",
         "summary.txt",
+        "report.md",
     ]
     for name in expected:
         assert (out / name).exists() and (out / name).stat().st_size > 0
     assert "detective win-rate" in summary
+    report = (out / "report.md").read_text()
+    assert "Matchup:" in report and "RandomAgent" in report and "HeuristicDetective" in report

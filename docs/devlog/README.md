@@ -20,3 +20,4 @@ ADR in [`../decisions/`](../decisions/).
 - [0008 — Node id labels](0008-node-id-labels.md) — 2026-05-29 — station ids drawn on every node.
 - [0009 — Naive heuristic agents](0009-naive-heuristic-agents.md) — 2026-05-30 — Phase 3 heuristics (D1/X1), belief plumbing, arena.
 - [0010 — Metrics & analysis](0010-metrics-and-analysis.md) — 2026-05-30 — game metrics + plots, agent paths, belief partition colouring.
+- [0011 — Analysis report & more metrics](0011-analysis-report.md) — 2026-05-30 — auto report.md, mean±std labelling, survival/spread/mobility/ticket metrics.

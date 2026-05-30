@@ -13,6 +13,7 @@ import random
 from dataclasses import dataclass
 
 from .agents.heuristic import HeuristicDetective, HeuristicMrX
+from .agents.lookahead import LookaheadDetective
 from .agents.random_agent import RandomAgent
 from .board import Board, load_board
 from .runner import play_game
@@ -43,13 +44,16 @@ def play_series(board: Board, label: str, mr_x_fn, detective_fn, games: int = 20
     return SeriesResult(label, games, det_wins, total_moves / games)
 
 
-def default_matchups():
-    """(label, mr_x factory, detective factory) for the standard random/heuristic comparison."""
+def default_matchups(depth: int = 1):
+    """(label, mr_x factory, detective factory) for the standard random/heuristic/lookahead comparison."""
     return [
-        ("random   X  vs  random   D", lambda rng: RandomAgent(rng), lambda rng: RandomAgent(rng)),
-        ("random   X  vs  HEURISTIC D", lambda rng: RandomAgent(rng), lambda _rng: HeuristicDetective()),
-        ("HEURISTIC X  vs  random   D", lambda _rng: HeuristicMrX(), lambda rng: RandomAgent(rng)),
-        ("HEURISTIC X  vs  HEURISTIC D", lambda _rng: HeuristicMrX(), lambda _rng: HeuristicDetective()),
+        ("random    X  vs  random    D", lambda rng: RandomAgent(rng), lambda rng: RandomAgent(rng)),
+        ("random    X  vs  HEURISTIC D", lambda rng: RandomAgent(rng), lambda _r: HeuristicDetective()),
+        ("HEURISTIC X  vs  HEURISTIC D", lambda _r: HeuristicMrX(), lambda _r: HeuristicDetective()),
+        (f"HEURISTIC X  vs  LOOKAHEAD D(d{depth})", lambda _r: HeuristicMrX(),
+         lambda _r: LookaheadDetective(depth=depth)),
+        (f"random    X  vs  LOOKAHEAD D(d{depth})", lambda rng: RandomAgent(rng),
+         lambda _r: LookaheadDetective(depth=depth)),
     ]
 
 
@@ -57,15 +61,16 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Benchmark Scotland Yard agents.")
     parser.add_argument("--games", type=int, default=200, help="games per matchup (default 200)")
     parser.add_argument("--seed", type=int, default=0, help="RNG seed (default 0)")
+    parser.add_argument("--depth", type=int, default=1, help="lookahead depth for D2 (default 1)")
     args = parser.parse_args(argv)
 
     board = load_board()
     print(f"\n{args.games} games per matchup (3 detectives, random starts, seed {args.seed})\n")
-    print(f"  {'matchup':<30} {'detective win%':>14} {'mean Mr.X moves':>17}")
-    print("  " + "-" * 63)
-    for label, mr_x_fn, detective_fn in default_matchups():
+    print(f"  {'matchup':<32} {'detective win%':>14} {'mean Mr.X moves':>17}")
+    print("  " + "-" * 65)
+    for label, mr_x_fn, detective_fn in default_matchups(args.depth):
         r = play_series(board, label, mr_x_fn, detective_fn, games=args.games, seed=args.seed)
-        print(f"  {r.label:<30} {r.detective_win_rate:>13.1%} {r.mean_mr_x_moves:>17.1f}")
+        print(f"  {r.label:<32} {r.detective_win_rate:>13.1%} {r.mean_mr_x_moves:>17.1f}")
     print()
 
 

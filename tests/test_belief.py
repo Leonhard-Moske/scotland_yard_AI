@@ -1,10 +1,11 @@
 """Belief tracker: correctness and the key invariant (true position never excluded)."""
 
+import math
 import random
 
 import pytest
 
-from scotland_yard.belief import BeliefTracker
+from scotland_yard.belief import BeliefTracker, WeightedBelief, update_from_transition
 from scotland_yard.board import Transport, load_board
 from scotland_yard.rules import apply_move, legal_moves
 from scotland_yard.state import new_game
@@ -55,3 +56,38 @@ def test_true_position_always_in_belief(board):
             if not after.is_terminal or after.winner == "mr_x":
                 assert after.mr_x_pos in tracker.possible
             state = after
+
+
+# -- weighted (probabilistic) belief ------------------------------------------
+
+
+def test_weighted_belief_initial(board):
+    wb = WeightedBelief(board, [10, 20, 30])
+    assert abs(sum(wb.dist.values()) - 1.0) < 1e-9
+    assert 10 not in wb.dist
+    assert math.isclose(wb.entropy(), math.log2(199 - 3), rel_tol=1e-9)
+
+
+def test_weighted_reveal_collapses(board):
+    wb = WeightedBelief(board, [10, 20, 30])
+    wb.mr_x_moved(Ticket.TAXI, [10, 20, 30], revealed=42)
+    assert wb.dist == {42: 1.0}
+    assert wb.entropy() == 0.0
+
+
+def test_weighted_support_matches_set_belief(board):
+    """The distribution's support must equal the set tracker's possible set throughout a game."""
+    rng = random.Random(11)
+    for _ in range(40):
+        starts = rng.sample(sorted(board.stations), 4)
+        state = new_game(board, starts[0], starts[1:])
+        st = BeliefTracker(board, state.detective_pos)
+        wb = WeightedBelief(board, state.detective_pos)
+        assert wb.support == st.possible
+        while not state.is_terminal:
+            before = state
+            state = apply_move(state, rng.choice(legal_moves(state)))
+            update_from_transition(st, before, state)
+            update_from_transition(wb, before, state)
+            assert wb.support == st.possible
+            assert not wb.dist or abs(sum(wb.dist.values()) - 1.0) < 1e-9

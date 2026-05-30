@@ -1,3 +1,4 @@
-200 games (seed 0)
-detective win-rate: 29.5%
-mean game length (Mr. X moves): 19.5
+matchup: HeuristicMrX (X)  vs  HeuristicDetective (D)
+games: 200 (seed 0), detectives: 3
+detective win-rate: 29.5%  |  Mr. X win-rate: 70.5%
+game length (Mr. X moves): mean 19.5, median 24, max 24

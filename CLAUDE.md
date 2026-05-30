@@ -33,19 +33,22 @@ Pure-Python core, CLI/text interface first. See `docs/` and the approved plan fo
   `tickets.py`, `observation.py`. Map data lives in `data/` (imported & verified, sourced from
   AlexElvers/scotland-yard-data).
 - **Phase 2 — Play + baselines:** `cli.py`, `belief.py`, `agents/random_agent.py`.
-- **Phase 3 — AI comparison lab:** naive heuristics **done** (`agents/heuristic.py`, Method A:
-  centroid-seeking detectives + min-distance Mr. X); next are lookahead search (D2/X2),
-  `agents/mcts.py` (belief-state MCTS, Method B), and `agents/rl/` (self-play RL, Method C).
+- **Phase 3 — AI comparison lab:** heuristics **done** (`agents/heuristic.py`, Method A:
+  centroid-seeking detectives + min-distance Mr. X); **D2 lookahead detective done**
+  (`agents/lookahead.py`: depth-limited expected-capture-time search over a probabilistic belief).
+  Next: X2 lookahead Mr. X, then `agents/mcts.py` (Method B) and `agents/rl/` (Method C).
   `arena.py` benchmarks matchups (detective win-rate, mean Mr. X moves survived). `metrics.py`
   records game traces and writes analysis plots (distance-to-Mr.X, game length, belief size, D1
   partition size/spread); `render.py` also draws agent paths and partition-coloured belief nodes.
 - **Phase 4 — Iterate & scale.**
 
 A common `Agent` interface (`agents/base.py`) lets every method plug into the same engine and arena.
-**Belief plumbing:** the game driver (`runner.py`/CLI/render) maintains one `BeliefTracker` and hands
-detectives their belief set via `Observation.mr_x_belief` — a detective agent never sees Mr. X move,
-so it can't track belief itself. `belief.update_from_transition` is the shared update step, and
-`Board.distance` gives cached hop-distances for the heuristics.
+**Belief plumbing:** the game driver (`runner.py`/CLI/render) maintains the belief and hands it to
+agents via the observation — a detective agent never sees Mr. X move, so it can't track belief itself.
+Two trackers are kept in lockstep (`belief.update_from_transition` is the shared update step): the
+set `BeliefTracker` (`Observation.mr_x_belief`, used by D1 + metrics) and the probabilistic
+`WeightedBelief` (`Observation.mr_x_belief_dist`, used by the lookahead agents) whose transition is a
+tunable blend of uniform and flight-weighted softmax. `Board.distance` gives cached hop-distances.
 
 ## Devlog — record of working with the AI
 

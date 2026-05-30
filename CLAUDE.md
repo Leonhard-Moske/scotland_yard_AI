@@ -35,7 +35,8 @@ Pure-Python core, CLI/text interface first. See `docs/` and the approved plan fo
 - **Phase 2 — Play + baselines:** `cli.py`, `belief.py`, `agents/random_agent.py`.
 - **Phase 3 — AI comparison lab:** heuristics **done** (`agents/heuristic.py`, Method A:
   centroid-seeking detectives + min-distance Mr. X); **D2 lookahead detective done**
-  (`agents/lookahead.py`: depth-limited expected-capture-time search over a probabilistic belief).
+  (`agents/lookahead.py`: depth-limited expected-capture-time search over a probabilistic belief,
+  optimising the detectives **jointly** over the combined move space — no belief partition).
   Next: X2 lookahead Mr. X, then `agents/mcts.py` (Method B) and `agents/rl/` (Method C).
   `arena.py` benchmarks matchups (detective win-rate, mean Mr. X moves survived). `metrics.py`
   records game traces and writes analysis plots (distance-to-Mr.X, game length, belief size, D1

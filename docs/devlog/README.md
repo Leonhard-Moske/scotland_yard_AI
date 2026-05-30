@@ -22,3 +22,4 @@ ADR in [`../decisions/`](../decisions/).
 - [0010 — Metrics & analysis](0010-metrics-and-analysis.md) — 2026-05-30 — game metrics + plots, agent paths, belief partition colouring.
 - [0011 — Analysis report & more metrics](0011-analysis-report.md) — 2026-05-30 — auto report.md, mean±std labelling, survival/spread/mobility/ticket metrics.
 - [0012 — Probabilistic belief + D2](0012-probabilistic-belief-d2.md) — 2026-05-30 — weighted belief + tunable model, expected-capture-time lookahead detective.
+- [0013 — D2 joint move space](0013-d2-joint-move-space.md) — 2026-05-30 — understanding the clumping; redesign D2 to optimise detectives jointly.

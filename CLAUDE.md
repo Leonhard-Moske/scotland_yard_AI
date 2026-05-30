@@ -36,7 +36,9 @@ Pure-Python core, CLI/text interface first. See `docs/` and the approved plan fo
 - **Phase 3 — AI comparison lab:** naive heuristics **done** (`agents/heuristic.py`, Method A:
   centroid-seeking detectives + min-distance Mr. X); next are lookahead search (D2/X2),
   `agents/mcts.py` (belief-state MCTS, Method B), and `agents/rl/` (self-play RL, Method C).
-  `arena.py` benchmarks matchups (detective win-rate, mean Mr. X moves survived).
+  `arena.py` benchmarks matchups (detective win-rate, mean Mr. X moves survived). `metrics.py`
+  records game traces and writes analysis plots (distance-to-Mr.X, game length, belief size, D1
+  partition size/spread); `render.py` also draws agent paths and partition-coloured belief nodes.
 - **Phase 4 — Iterate & scale.**
 
 A common `Agent` interface (`agents/base.py`) lets every method plug into the same engine and arena.

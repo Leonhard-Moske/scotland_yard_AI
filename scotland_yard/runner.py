@@ -41,3 +41,24 @@ def play_game(
         update_from_transition(tracker, before, state)
 
     return GameResult(winner=state.winner, mr_x_moves=state.mr_x_move_count)
+
+
+def iter_game_states(board, mr_x_agent, detective_agent, mr_x_start, detective_starts):
+    """Play a game, yielding ``(state, belief_tracker)`` after the start and after every ply.
+
+    Shared by the renderer and the metrics recorder. Agents are reset here.
+    """
+    state = new_game(board, mr_x_start, detective_starts)
+    tracker = BeliefTracker(board, state.detective_pos)
+    mr_x_agent.reset("mr_x", board, observe(state, "mr_x"))
+    detective_agent.reset("detective", board, observe(state, "detective", tracker.possible))
+    yield state, tracker
+
+    while not state.is_terminal:
+        if state.mr_x_to_move:
+            agent, obs = mr_x_agent, observe(state, "mr_x")
+        else:
+            agent, obs = detective_agent, observe(state, "detective", tracker.possible)
+        before, state = state, apply_move(state, agent.choose(obs, legal_moves(state)))
+        update_from_transition(tracker, before, state)
+        yield state, tracker

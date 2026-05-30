@@ -151,6 +151,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--demo", action="store_true", help="watch a random-vs-random game")
     parser.add_argument("--render-demo", metavar="DIR",
                         help="render a random game to image frames + a GIF in DIR (needs the viz extra)")
+    parser.add_argument("--render-paths", metavar="DIR",
+                        help="render one heuristic game: agent paths + partition-coloured frames in DIR")
     parser.add_argument("--live", action="store_true",
                         help="watch a random game in a live updating window (needs an interactive backend)")
     parser.add_argument("--render", action="store_true",
@@ -168,6 +170,11 @@ def main(argv: list[str] | None = None) -> None:
 
         out = render_game(load_board(), args.render_demo, seed=args.seed or 0)
         print(f"Rendered game frames + GIF to: {out}/")
+    elif args.render_paths:
+        from .render import render_analysis_game
+
+        out = render_analysis_game(load_board(), args.render_paths, seed=args.seed or 0)
+        print(f"Rendered agent paths + partition frames to: {out}/")
     elif args.live:
         from .render import live_game
 

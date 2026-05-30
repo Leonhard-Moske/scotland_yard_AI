@@ -21,6 +21,29 @@ from .base import Agent
 _TICKET_PRIORITY = {Ticket.TAXI: 0, Ticket.BUS: 1, Ticket.UNDERGROUND: 2, Ticket.BLACK: 3}
 
 
+def partition_belief(board, detective_positions, belief) -> dict[int, list[int]]:
+    """Assign each belief station to its nearest detective. Returns {detective_index: [stations]}.
+
+    Shared by ``HeuristicDetective`` and the metrics, so both see the exact same partition.
+    """
+    clusters: dict[int, list[int]] = {i: [] for i in range(len(detective_positions))}
+    for station in belief:
+        best_i, best_d = 0, board.distance(detective_positions[0], station)
+        for i in range(1, len(detective_positions)):
+            d = board.distance(detective_positions[i], station)
+            if d < best_d:
+                best_i, best_d = i, d
+        clusters[best_i].append(station)
+    return clusters
+
+
+def cluster_centroid(board, cluster) -> int | None:
+    """Graph 1-median: the cluster node minimizing summed distance to the cluster (None if empty)."""
+    if not cluster:
+        return None
+    return min(cluster, key=lambda c: (sum(board.distance(c, s) for s in cluster), c))
+
+
 class HeuristicDetective(Agent):
     """Controls all detectives; acts for the detective whose turn it is (``current_player``)."""
 
@@ -47,20 +70,9 @@ class HeuristicDetective(Agent):
                 return min(onto, key=lambda m: (_TICKET_PRIORITY[m.ticket], m.dest))
 
         # Partition the belief set: assign each possible station to its nearest detective.
-        def owner(station: int) -> int:
-            best_i, best_d = 0, board.distance(positions[0], station)
-            for i in range(1, len(positions)):
-                d = board.distance(positions[i], station)
-                if d < best_d:
-                    best_i, best_d = i, d
-            return best_i
-
-        my_cluster = [s for s in belief if owner(s) == me]
-
+        my_cluster = partition_belief(board, positions, belief)[me]
         if my_cluster:
-            # Graph centroid (1-median): the cluster node minimizing summed distance to the cluster.
-            target = min(my_cluster,
-                         key=lambda c: (sum(board.distance(c, s) for s in my_cluster), c))
+            target = cluster_centroid(board, my_cluster)
         else:
             # No belief stations are "ours" — head toward the globally nearest possible station.
             target = min(belief, key=lambda s: (board.distance(my_pos, s), s))

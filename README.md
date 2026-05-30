@@ -27,6 +27,17 @@ on each cluster's graph centroid; Mr. X maximizes distance to the nearest detect
 black/double tickets for emergencies. In the arena they take the detective win-rate vs a random Mr. X
 from ~16% to ~100%, and heuristic Mr. X escapes random detectives nearly every game.
 
+## Metrics & analysis
+
+```bash
+.venv/bin/python -m scotland_yard.metrics out/ --games 200 --matchup heuristic   # aggregate plots
+.venv/bin/python -m scotland_yard.cli --render-paths out/ --seed 7                # one game: paths + partition frames
+```
+
+`metrics.py` records many games and writes plots: detective→Mr. X distance over time, game-length
+histogram, belief-set size, and the D1 partition size and centroid spread. `--render-paths` draws each
+agent's trajectory and tints belief nodes by their owning detective (the D1 partition).
+
 ## Graphical output
 
 ```bash
